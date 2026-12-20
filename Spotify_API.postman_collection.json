@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "Spotify 실험 (좋아요 · 차트 · 플레이리스트)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5001" }
+  ],
+  "item": [
+    {
+      "name": "좋아요 추가 (POST /api/likes)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"user_id\": 2,\n    \"track_id\": 5\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/likes",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "likes" ]
+        },
+        "description": "2번 사용자(깅깅)가 5번 곡(VVIDE)에 좋아요. 처음엔 201, 한 번 더 보내면 409(이미 좋아요). 취소는 같은 주소·같은 Body로 DELETE."
+      }
+    },
+    {
+      "name": "차트 곡 목록 (GET /api/charts/1/tracks)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/charts/1/tracks?chart_date=2026-11-14",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "charts", "1", "tracks" ],
+          "query": [ { "key": "chart_date", "value": "2026-11-14" } ]
+        },
+        "description": "1번 차트(인기곡 글로벌) 2026-11-14 주 15곡과 지난주 대비 순위 변동(rank_change)."
+      }
+    },
+    {
+      "name": "플레이리스트 곡 목록 (GET /api/playlists/4/tracks)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/playlists/4/tracks?sort=title",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "playlists", "4", "tracks" ],
+          "query": [ { "key": "sort", "value": "title" } ]
+        },
+        "description": "4번 플레이리스트(깅깅의 드라이브) 수록곡을 제목순으로. 검색은 ?q=MEOVV, 정렬은 custom·title·artist·album·recent."
+      }
+    }
+  ]
+}

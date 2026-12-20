@@ -1,0 +1,134 @@
+Spotify 팀 프로젝트 API 엔드포인트 트리
+실행: python3 spotify.py  →  http://127.0.0.1:5001
+기준: code/ 의 chart.py · artist.py · liked.py · playlist.py
+      화면 API 34개 + 안내 1개
+DB:   schema.sql · seed.sql (테이블 16개)
+표기: [메서드] 경로   설명   (입력)
+화면 번호: spotify_db_spec.md 의 ①~④
+
+http://127.0.0.1:5001
+│
+├── [GET] /   서버 안내 + 전체 엔드포인트 목록
+│
+└── /api
+    │
+    ├── /now-playing
+    │   └── [GET]    미니 플레이어 (모든 화면): PLAY_HISTORY 최근 1곡 + 좋아요 여부·진행 바
+    │                (?user_id=2)   ─ liked.py
+    │
+    ├── /likes
+    │   ├── [POST]   좋아요 추가 (모든 화면의 ⊕ · 좋아요 화면 「곡 추가」): SAVED_TRACK 에 한 줄 추가
+    │   │            (Body: user_id, track_id)   ─ liked.py
+    │   └── [DELETE] 좋아요 취소 (모든 화면의 ✓): SAVED_TRACK 에서 삭제, TRACK 원본은 그대로
+    │                (Body: user_id, track_id)   ─ liked.py
+    │
+    ├── /downloads   ─ liked.py
+    │   │   쓰는 테이블: DOWNLOADED_TRACK · SAVED_TRACK · CHART_ENTRY · PLAYLIST_TRACK · PLAYLIST · PLAYLIST_MEMBER · USERS
+    │   │   대상: playlist_id 없음 → 좋아요 곡 / 차트 → 최근 주 곡 / 그 외 → 플레이리스트 수록곡
+    │   ├── [GET]    다운로드 버튼 상태 (?user_id=2&playlist_id=4)
+    │   ├── [POST]   다운로드 켜기 → DOWNLOADED_TRACK 추가   (Body: user_id, playlist_id)
+    │   └── [DELETE] 다운로드 끄기 → DOWNLOADED_TRACK 삭제   (Body: user_id, playlist_id)
+    │
+    ├── /plays
+    │   └── [POST]   재생 (모든 화면): PLAY_HISTORY 에 한 줄 추가
+    │                (Body: user_id, track_id — track_id 비우면 좋아요 첫 곡)   ─ liked.py
+    │
+    ├── /charts/{playlist_id}
+    │   │
+    │   └── ① 주간 인기차트 ─ chart.py  (전부 GET)
+    │       │   쓰는 테이블: PLAYLIST · CHART_ENTRY · TRACK · TRACK_ARTIST · ARTIST · ALBUM
+    │       │               · USERS
+    │       ├── [GET]    차트 제목·설명·커버·소유자·수록곡 수·신규 진입곡 수
+    │       │            (?chart_date=2026-11-14)
+    │       │
+    │       └── /tracks
+    │           └── [GET]    차트 곡 목록 + 순위 변동(▲N ▼N - NEW NO_BASELINE)
+    │                        (?chart_date=2026-11-14)
+    │       (+ 버튼: /api/playlists/1/follow · 다운로드: /api/downloads · 미니 플레이어: /api/now-playing · /api/plays)
+    │
+    ├── /artists/{artist_id}
+    │   │
+    │   └── ② 아티스트 ─ artist.py  (조회는 GET, 팔로우만 POST·DELETE)
+    │       │   쓰는 테이블: ARTIST · ARTIST_FOLLOW · TRACK · TRACK_ARTIST · ALBUM
+    │       │               · PLAY_HISTORY · PLAYLIST · PLAYLIST_TRACK · TAG · TRACK_TAG · USERS
+    │       ├── [GET]    기본 정보: 이름·헤더·인증 표시·월별 리스너·추가 메뉴
+    │       │
+    │       ├── /follow
+    │       │   ├── [GET]    팔로우 여부              (?user_id=)
+    │       │   ├── [POST]   팔로우 → ARTIST_FOLLOW 추가   (Body: user_id)
+    │       │   └── [DELETE] 언팔로우 → ARTIST_FOLLOW 삭제 (Body: user_id)
+    │       │
+    │       ├── /popular-tracks
+    │       │   └── [GET]    인기곡 (PLAY_HISTORY 재생 수 순)
+    │       ├── /play
+    │       │   └── [GET]    인기곡 재생 목록 (순서대로)
+    │       ├── /shuffle
+    │       │   └── [GET]    인기곡 재생 목록 (무작위)
+    │       ├── /popular-albums
+    │       │   └── [GET]    인기 발매 음악 (앨범·EP·싱글)
+    │       ├── /playlists
+    │       │   └── [GET]    피처링: 이 아티스트가 실린 플레이리스트
+    │       ├── /details
+    │       │   └── [GET]    상세 정보: 소개 글·월별 리스너·팔로우 여부   (?user_id=)
+    │       └── /fans-also-like
+    │           └── [GET]    Fans Also Like: 같은 사람들이 많이 들은 유사 아티스트
+    │
+    ├── /users/{user_id}
+    │   │
+    │   └── ③ 좋아요 표시한 곡 ─ liked.py
+    │       │   쓰는 테이블: SAVED_TRACK · TRACK · TRACK_ARTIST · ARTIST · ALBUM · TAG
+    │       │               · TRACK_TAG · PLAY_HISTORY · DOWNLOADED_TRACK · USERS
+    │       │   (좋아요 추가·취소: /api/likes · 다운로드: /api/downloads)
+    │       └── /liked
+    │           ├── [GET]    좋아요 곡 목록   (?sort=recent|title|artist|album, ?tag_id=)
+    │           │
+    │           ├── /chips
+    │           │   └── [GET]    필터 칩 3개 (좋아요 곡에 많이 붙은 태그 순)
+    │           │
+    │           └── /shuffle
+    │               └── [GET]    좋아요 곡을 무작위 순서로   (?tag_id=)
+    │
+    └── /playlists/{playlist_id}
+        │
+        └── ④ 내 플레이리스트 ─ playlist.py
+            │   쓰는 테이블: PLAYLIST · PLAYLIST_TRACK · PLAYLIST_MEMBER · TRACK
+            │               · TRACK_ARTIST · ARTIST · ALBUM · USERS
+            ├── [GET]    플레이리스트 정보: 제목·설명·소유자·곡 수·전체 재생 시간·커버
+            ├── [PATCH]  이름·설명·공개 여부 수정   (Body: user_id, title, description, is_public)
+            ├── [DELETE] 플레이리스트 삭제          (Body: user_id)
+            │
+            ├── /tracks
+            │   ├── [GET]    수록곡 조회 + 검색 + 정렬
+            │   │            (?q=, ?sort=custom|title|artist|album|recent)
+            │   ├── [POST]   곡 추가   (Body: user_id, track_id)
+            │   │
+            │   └── /{track_id}
+            │       └── [DELETE] 곡 빼기 (TRACK 원본은 그대로)   (Body: user_id)
+            │
+            ├── /members
+            │   ├── [GET]    공동 작업자 조회
+            │   └── [POST]   공동 작업자 초대   (Body: user_id, member_id)
+            │
+            └── /follow   ─ chart.py (모든 플레이리스트: 차트·편집자·다른 사람 공개 목록)
+                │   쓰는 테이블: PLAYLIST_FOLLOW · PLAYLIST · PLAYLIST_MEMBER · USERS
+                ├── [GET]    저장 여부        (?user_id=)
+                ├── [POST]   + 버튼 → PLAYLIST_FOLLOW 추가   (Body: user_id)
+                └── [DELETE] 저장 취소 → PLAYLIST_FOLLOW 삭제 (Body: user_id)
+                비공개 플레이리스트는 주인·공동 작업자만
+
+
+화면별 개수
+  ① 주간 인기차트 (chart.py)      5개 (차트 2개 + 플레이리스트 저장 /api/playlists/{id}/follow 메서드 셋)
+  ② 아티스트 (artist.py)          11개 (API 8개, 팔로우가 메서드 셋, 재생 목록이 play·shuffle 둘)
+  ③ 좋아요 표시한 곡 (liked.py)   10개 (공용 /api/likes 2개 · /api/now-playing · /api/plays · /api/downloads 3개 포함)
+  ④ 내 플레이리스트 (playlist.py) 8개
+  안내 GET /                     1개
+  ※ 화면 API 34개 + 안내 GET / 1개 + Flask 기본 GET /static 1개 = 앱 라우트 36개
+
+참고
+  - 네 화면 공용 API (모두 liked.py): /api/likes (SAVED_TRACK) · /api/now-playing · /api/plays (PLAY_HISTORY)
+                      · /api/downloads (DOWNLOADED_TRACK)
+  - 주소 형식: /api/... , 조회는 GET, 추가·수정·삭제는 POST·PATCH·DELETE
+  - 저장·팔로우: 플레이리스트 /api/playlists/{id}/follow (PLAYLIST_FOLLOW), 아티스트 /api/artists/{id}/follow (ARTIST_FOLLOW)
+    입력은 둘 다 GET ?user_id= , POST·DELETE Body 의 user_id
+  - 재생 목록: 아티스트 /play·/shuffle, 좋아요 /liked/shuffle — 곡 순서만 반환
