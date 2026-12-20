@@ -1,27 +1,27 @@
 # 🎵 Spotify Database & REST API
 
-A team project focused on designing a relational database and implementing RESTful APIs inspired by Spotify's core features.
+A database design and REST API development project inspired by Spotify's core features.
 
-The project covers the complete backend development process, including **database modeling, SQL query implementation, REST API development, and API testing**.
+This project focuses on **relational database modeling, SQL query implementation, and backend API development** using Python, Flask, and MySQL.
 
-> This is an educational project inspired by Spotify. It is not affiliated with Spotify and does not use the official Spotify API.
+> This is an educational team project inspired by Spotify. It is not affiliated with Spotify and does not use the official Spotify API.
 
 ---
 
 ## 📌 Project Overview
 
-The goal of this project was to analyze the data requirements of Spotify's user interface and implement the corresponding database structure and backend APIs.
+The goal of this project was to analyze Spotify's mobile application screens and design a relational database and REST APIs to support their underlying functionality.
 
-We selected four main features of Spotify:
+We selected four main features:
 
 - Weekly Music Charts
 - Artist Profiles
 - Liked Songs
 - Playlist Management
 
-We designed a unified relational database to manage shared entities such as users, tracks, albums, artists, and playlists.
+Rather than designing separate databases for each screen, we built a unified relational database that manages shared entities and relationships.
 
-The backend was implemented using **Python, Flask, and MySQL**, with each feature organized into separate Flask Blueprints.
+The backend was implemented using Flask Blueprints, allowing each feature to be developed independently and integrated into a single application.
 
 ### Project Highlights
 
@@ -38,77 +38,75 @@ The backend was implemented using **Python, Flask, and MySQL**, with each featur
 
 ---
 
+## 📱 Target Spotify Screens
+
+We analyzed four Spotify mobile app screens to identify their data requirements, entity relationships, and API functionalities.
+
+The screenshots below show the original interfaces used as references during database and API design.
+
+| Weekly Music Charts | Artist Profile |
+|:---:|:---:|
+| <img src="view_image/chart_view.png" width="230"> | <img src="view_image/artist_view1.png" width="230"> |
+
+| Liked Songs | Playlist Management |
+|:---:|:---:|
+| <img src="view_image/liked_view.png" width="230"> | <img src="view_image/playlist_view.jpeg" width="230"> |
+
+*These screenshots are references from the original Spotify application. This project implements backend APIs, not the displayed user interfaces.*
+
+---
+
 ## 🛠 Tech Stack
 
-### Backend
-- Python
-- Flask
-- Flask Blueprint
-- PyMySQL
-- Pandas
-
-### Database
-- MySQL 8.x
-- SQL
-- Relational Database Design
-- Entity-Relationship Modeling
-- Database Normalization
-
-### Development Tools
-- Visual Studio Code
-- MySQL Workbench
-- Postman
-- Git & GitHub
+| Category | Technologies |
+|---|---|
+| Backend | Python, Flask, Flask Blueprint |
+| Database | MySQL 8.x, SQL |
+| Database Connectivity | PyMySQL |
+| Data Processing | Pandas |
+| API Testing | Postman |
+| Development Tools | VS Code, MySQL Workbench, Git, GitHub |
 
 ---
 
 ## 🏗 System Architecture
 
-The backend follows a modular architecture using Flask Blueprints.
+The backend is organized into four Flask Blueprints, each responsible for a specific feature.
 
-```text
-              API Client (Postman)
-                       |
-                       v
-                Flask REST API
-                  (spotify.py)
-                       |
-         +-------------+-------------+
-         |             |             |
-         v             v             v
-      chart.py      artist.py      liked.py
-                                      |
-                                      |
-                                 playlist.py
+```mermaid
+flowchart TD
+    A[Postman / API Client] --> B[Flask Server - spotify.py]
 
-             Flask Blueprint Modules
-                       |
-                       v
-                    PyMySQL
-                       |
-                       v
-                  MySQL Database
+    B --> C[chart.py]
+    B --> D[artist.py]
+    B --> E[liked.py]
+    B --> F[playlist.py]
+
+    C --> G[(MySQL Database)]
+    D --> G
+    E --> G
+    F --> G
 ```
-
-Each module is responsible for a specific feature, while the modules share the same database schema.
 
 ### Backend Modules
 
 | Module | Responsibility | APIs |
 |---|---|---|
-| chart.py | Weekly charts and playlist following | 5 |
-| artist.py | Artist information and recommendations | 11 |
-| liked.py | Liked songs and shared features | 10 |
-| playlist.py | Playlist management | 8 |
+| `chart.py` | Weekly charts and playlist following | 5 |
+| `artist.py` | Artist information and recommendations | 11 |
+| `liked.py` | Liked songs and shared APIs | 10 |
+| `playlist.py` | Playlist management | 8 |
 | **Total** | | **34** |
+
+Each module shares the same relational database schema.
 
 ---
 
 ## 🗄 Database Design
 
-The relational database consists of **16 tables and 24 foreign keys**.
+The database consists of **16 relational tables and 24 foreign keys**.
 
-The database was designed to reduce data redundancy and maintain data integrity across multiple features.
+It was designed to reduce data redundancy, represent complex relationships, and maintain data integrity across multiple features.
 
 ### Entity Relationship Diagram
 
@@ -118,38 +116,37 @@ The database was designed to reduce data redundancy and maintain data integrity 
 
 | Entity | Description |
 |---|---|
-| USERS | Stores user information |
-| ARTIST | Stores artist profiles |
-| ALBUM | Stores album information |
-| TRACK | Stores music track information |
-| PLAYLIST | Stores playlist metadata |
-| TAG | Stores genre and mood tags |
+| `USERS` | User information |
+| `ARTIST` | Artist profiles |
+| `ALBUM` | Album information |
+| `TRACK` | Music track information |
+| `PLAYLIST` | Playlist metadata |
+| `TAG` | Genre and mood tags |
 
-### Relationship Tables
+### Key Relationships
 
-The database includes relationship tables to model many-to-many relationships.
+Many-to-many relationships are represented using separate relationship tables.
 
-Examples:
+| Table | Relationship |
+|---|---|
+| `TRACK_ARTIST` | Tracks and participating artists |
+| `PLAYLIST_TRACK` | Playlists and tracks |
+| `PLAYLIST_MEMBER` | Playlists and collaborators |
+| `SAVED_TRACK` | Users and liked tracks |
+| `TRACK_TAG` | Tracks and tags |
+| `ARTIST_FOLLOW` | Users and followed artists |
 
-- `TRACK_ARTIST`: Tracks and participating artists
-- `PLAYLIST_TRACK`: Tracks included in playlists
-- `PLAYLIST_MEMBER`: Playlist collaborators
-- `SAVED_TRACK`: User-liked tracks
-- `TRACK_TAG`: Track genres and mood tags
-- `ARTIST_FOLLOW`: User-artist following relationships
+### Data Integrity & Normalization
 
-### Database Integrity
+The database incorporates:
 
-The database uses:
+- Primary keys and foreign keys
+- Composite primary keys
+- UNIQUE and CHECK constraints
+- CASCADE and RESTRICT delete rules
+- Candidate key and functional dependency analysis
 
-- Primary Keys (PK)
-- Foreign Keys (FK)
-- Composite Primary Keys
-- UNIQUE Constraints
-- CHECK Constraints
-- CASCADE / RESTRICT delete rules
-
-Candidate keys and functional dependencies were also examined as part of the normalization review.
+The schema was reviewed to identify data redundancy and potential normalization issues.
 
 ---
 
@@ -157,21 +154,15 @@ Candidate keys and functional dependencies were also examined as part of the nor
 
 ### 1. Weekly Music Charts
 
-Implemented APIs for retrieving weekly chart information and managing saved charts.
-
-**Features**
-- Retrieve weekly chart information
-- Retrieve ranked tracks
-- Compare chart positions with the previous week
-- Follow and unfollow playlists
+- Retrieve weekly chart information and ranked tracks
+- Compare rankings with the previous week
+- Identify new chart entries
+- Follow and unfollow charts or playlists
 
 ### 2. Artist Profiles
 
-Implemented APIs for retrieving artist information and related music data.
-
-**Features**
-- Retrieve artist profiles
-- Retrieve popular tracks and albums
+- Retrieve artist profiles and monthly listener counts
+- View popular tracks and albums
 - Follow and unfollow artists
 - Retrieve related playlists
 - Recommend similar artists
@@ -179,45 +170,37 @@ Implemented APIs for retrieving artist information and related music data.
 
 ### 3. Liked Songs
 
-Implemented APIs for managing and browsing a user's liked tracks.
-
-**Features**
 - Retrieve liked tracks
-- Sort tracks
-- Filter tracks by tags
+- Search through sorting and tag-based filtering
+- Display frequently used tag filters
 - Generate shuffled track queues
 - Add and remove liked tracks
 - Manage download records
 
 ### 4. Playlist Management
 
-Implemented APIs for managing user-created playlists.
-
-**Features**
-- Retrieve playlist information
-- Search and sort playlist tracks
+- Retrieve playlist information and track lists
+- Search tracks by title, artist, or album
+- Sort tracks using predefined criteria
 - Add and remove tracks
-- Update playlist information
+- Update playlist metadata
 - Delete playlists
-- Retrieve playlist collaborators
-- Invite collaborators
+- Retrieve and invite collaborators
 
 ### 5. Shared APIs
 
-Common API functionalities include:
-
 - Retrieve the most recent playback record
-- Record playback events
+- Record playback start events
 - Add and remove liked tracks
 - Manage track download records
 
-> Actual music streaming and real-time playback control are not included.
+Actual audio streaming and real-time playback control are outside the project's scope.
 
 ---
 
 ## 👩‍💻 My Contributions
 
-This was a five-member team project.
+This project was developed by a team of five members.
 
 Database modeling and overall feature planning were conducted collaboratively.
 
@@ -240,18 +223,17 @@ Implemented **8 REST API method-path combinations**.
 
 ### Key Implementation Details
 
-**1. Track Search and Sorting**
+**1. Track Search & Sorting**
 
-- Implemented track searches using SQL queries.
-- Supported searching by track, album, and artist information.
-- Implemented multiple sorting options.
+- Implemented SQL queries to search tracks by title, artist, and album.
+- Supported five sorting options: custom order, title, artist, album, and recently added.
 - Used predefined sorting conditions to prevent unsafe dynamic SQL expressions.
 
 **2. Playlist CRUD Operations**
 
-- Implemented endpoints for retrieving, updating, and deleting playlists.
-- Developed track addition and removal functionality.
-- Prevented duplicate track insertion using database constraints and API-level validation.
+- Implemented playlist retrieval, modification, and deletion.
+- Developed track insertion and removal functionality.
+- Handled duplicate track insertion using database constraints and API-level validation.
 
 **3. Collaborator Management**
 
@@ -259,7 +241,7 @@ Implemented **8 REST API method-path combinations**.
 - Distinguished playlist owners from collaborators.
 - Applied permission checks to playlist operations.
 
-**4. Database Transactions and Concurrency**
+**4. Transactions & Concurrency Control**
 
 - Used database transactions for data modification.
 - Applied `SELECT ... FOR UPDATE` during track insertion to handle concurrent updates.
@@ -269,30 +251,22 @@ Implemented **8 REST API method-path combinations**.
 
 ## 📡 API Examples
 
-### Retrieve Playlist Information
-
-```http
-GET /api/playlists/4?user_id=2
-```
-
-### Retrieve Playlist Tracks
-
-```http
-GET /api/playlists/4/tracks?user_id=2
-```
-
 ### Search Playlist Tracks
 
 ```http
 GET /api/playlists/4/tracks?q=love&user_id=2
 ```
 
-### Add a Track
+Searches for matching tracks within a playlist.
+
+### Add a Track to a Playlist
 
 ```http
 POST /api/playlists/4/tracks
 Content-Type: application/json
 ```
+
+**Request Body**
 
 ```json
 {
@@ -301,21 +275,9 @@ Content-Type: application/json
 }
 ```
 
-### Update Playlist Information
+Adds a track to the selected playlist if the request is valid and the track is not already included.
 
-```http
-PATCH /api/playlists/4
-Content-Type: application/json
-```
-
-```json
-{
-  "user_id": 2,
-  "title": "My Updated Playlist"
-}
-```
-
-For the complete API specifications, see `endpoint_tree.txt` and `docs/DB_Report.docx`.
+For the complete API specifications, refer to the project documentation and Postman collection.
 
 ---
 
@@ -323,29 +285,20 @@ For the complete API specifications, see `endpoint_tree.txt` and `docs/DB_Report
 
 ```text
 spotify-db-api/
-│
 ├── code/
 │   ├── chart.py
 │   ├── artist.py
 │   ├── liked.py
 │   └── playlist.py
-│
 ├── docs/
 │   ├── DB_Report.docx
 │   └── erd.png
-│
-├── readme/
 ├── view_image/
-│
 ├── spotify.py
 ├── schema.sql
 ├── seed.sql
-├── endpoint_tree.txt
-├── Spotify_API.postman_collection.json
-│
 ├── requirements.txt
-├── .env.example
-├── .gitignore
+├── Spotify_API.postman_collection.json
 └── README.md
 ```
 
@@ -368,7 +321,7 @@ Create a virtual environment:
 py -m venv .venv
 ```
 
-Activate the virtual environment:
+Activate it in PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -380,18 +333,16 @@ Install the required packages:
 pip install -r requirements.txt
 ```
 
-### 3. Configure the Database
+### 3. Configure MySQL
 
 Make sure MySQL 8.x is installed and running.
 
 Execute the SQL scripts in the following order:
 
-1. `schema.sql`
-2. `seed.sql`
+1. `schema.sql` — Creates the database and tables
+2. `seed.sql` — Inserts sample data
 
-These scripts create the database schema and insert sample data.
-
-**Warning:** `schema.sql` recreates project tables. Back up existing data before running it.
+**Note:** Running `schema.sql` drops and recreates the project's tables. Back up existing data before execution.
 
 ### 4. Run the Flask Server
 
@@ -409,21 +360,23 @@ http://127.0.0.1:5001
 
 ### 5. Test the APIs
 
-Use Postman or a browser to test GET requests.
+Use Postman to send API requests.
 
 Example:
 
-```text
-http://127.0.0.1:5001/api/playlists/4?user_id=2
+```http
+GET http://127.0.0.1:5001/api/playlists/4?user_id=2
 ```
 
-A Postman collection is included in the repository.
+The repository includes a Postman collection for API testing.
 
 ---
 
-## ⚠️ Limitations
+## ⚠️ Limitations & Future Improvements
 
-The project was developed for educational purposes and has the following limitations:
+This project was developed for educational purposes.
+
+### Current Limitations
 
 - No frontend implementation
 - No actual music streaming
@@ -431,45 +384,26 @@ The project was developed for educational purposes and has the following limitat
 - No login or token-based authentication
 - Some differences in response formats between API modules
 
-The current implementation uses user IDs supplied in API requests instead of authenticated user sessions.
+User IDs are supplied directly in API requests instead of being obtained from authenticated sessions.
 
-Therefore, it should not be deployed as a production service without additional security improvements.
+### Future Improvements
 
----
-
-## 🔮 Future Improvements
-
-Potential improvements include:
-
-- Implementing a frontend interface
-- Adding user authentication and authorization
-- Standardizing API response formats
-- Introducing automated API tests
-- Improving error handling and validation
-- Integrating the backend with a web application
+- Develop a frontend interface
+- Implement authentication and authorization
+- Standardize API response formats
+- Add automated API testing
+- Improve input validation and error handling
 
 ---
 
 ## 📄 Documentation
 
-For detailed database design, SQL queries, API specifications, and implementation explanations, refer to:
+Additional project documentation is available in this repository.
 
-- `docs/DB_Report.docx`
-- `endpoint_tree.txt`
-- `Spotify_API.postman_collection.json`
-
----
-
-## 👥 Project Information
-
-**Database Systems — Team Project**
-
-**Team Size:** 5 members
-
-**My Role:** Playlist Management REST API Development
-
-**Technologies:** Python, Flask, MySQL, PyMySQL, Pandas, Postman
+- [Database Design & API Implementation Report](docs/DB_Report.docx)
+- [API Endpoint List](endpoint_tree.txt)
+- [Postman API Collection](Spotify_API.postman_collection.json)
 
 ---
 
-*This project was developed for educational purposes and is not affiliated with Spotify.*
+*This project is an educational implementation inspired by Spotify and is not affiliated with Spotify.*
